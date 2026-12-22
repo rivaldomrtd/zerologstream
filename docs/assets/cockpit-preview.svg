@@ -1,93 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="100%" role="img" aria-label="ZeroLogStream 30 FPS Cockpit TUI Preview">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="100%" role="img" aria-label="ZeroLogStream 30 FPS Cockpit TUI Preview">
+  <defs>
+    <clipPath id="stream-clip">
+      <rect x="282" y="106" width="736" height="324"/>
+    </clipPath>
+    <clipPath id="sidebar-clip">
+      <rect x="20" y="98" width="238" height="332"/>
+    </clipPath>
+  </defs>
   <style>
     .bg { fill: #0d1117; }
     .panel { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 8; }
-    .header { fill: #1f2937; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
-    .title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; }
+    .title { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 700; }
     .muted { fill: #8b949e; }
     .cyan { fill: #58a6ff; }
     .green { fill: #3fb950; }
     .yellow { fill: #d29922; }
     .red { fill: #f85149; }
     .white { fill: #e6edf3; }
-    .badge-err { fill: #da3633; rx: 3; }
-    .badge-act { fill: #1f6feb; rx: 3; }
+    .badge-err { fill: #da3633; rx: 4; }
+    .badge-act { fill: #1f6feb; rx: 4; }
+    .badge-tab { fill: #21262d; rx: 4; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .live-dot { animation: pulse 1.8s infinite ease-in-out; }
     .cursor { animation: blink 1.1s infinite; }
   </style>
 
-  <rect class="bg" width="920" height="460" rx="10"/>
-  <!-- Window chrome -->
-  <circle cx="22" cy="18" r="5.5" fill="#ff5f56"/>
-  <circle cx="40" cy="18" r="5.5" fill="#ffbd2e"/>
-  <circle cx="58" cy="18" r="5.5" fill="#27c93f"/>
-  <text x="460" y="22" text-anchor="middle" class="mono muted">zerologstream — Enterprise Telemetry &amp; Security Cockpit (by VALDOOS)</text>
+  <rect class="bg" width="1040" height="480" rx="10" stroke="#30363d" stroke-width="1"/>
 
-  <!-- Top Status Bar -->
-  <rect x="14" y="34" width="892" height="30" rx="5" fill="#161b22" stroke="#30363d"/>
-  <text x="24" y="53" class="title cyan">[ZeroLogStream • VALDOOS]</text>
-  <rect x="218" y="40" width="76" height="18" class="badge-act"/>
-  <text x="225" y="53" class="mono white" font-weight="700">[F1] Stream</text>
-  <rect x="302" y="40" width="98" height="18" class="badge-err"/>
-  <text x="309" y="53" class="mono white" font-weight="700">[F2] Errors(2)</text>
-  <text x="410" y="53" class="mono muted">[F3] Playbooks(1)</text>
-  <text x="545" y="53" class="mono green">● 2.99M/s</text>
-  <text x="625" y="53" class="mono cyan">▁▂▄▆█▃▅</text>
-  <text x="692" y="53" class="mono white">| p95: 3ms | Err: 0.1% | FOLLOW</text>
+  <!-- Window Chrome -->
+  <circle cx="24" cy="18" r="5.5" fill="#ff5f56"/>
+  <circle cx="42" cy="18" r="5.5" fill="#ffbd2e"/>
+  <circle cx="60" cy="18" r="5.5" fill="#27c93f"/>
+  <text x="520" y="22" text-anchor="middle" class="mono muted">zerologstream — Enterprise Telemetry &amp; Security Cockpit (by VALDOOS)</text>
+
+  <!-- Top Header Bar -->
+  <rect x="14" y="34" width="1012" height="32" rx="6" fill="#161b22" stroke="#30363d"/>
+  <text x="26" y="54" class="title cyan">[ZeroLogStream • VALDOOS]</text>
+
+  <rect x="224" y="41" width="84" height="18" class="badge-act"/>
+  <text x="232" y="54" class="mono white" font-weight="700">[F1] Stream</text>
+
+  <rect x="316" y="41" width="100" height="18" class="badge-err"/>
+  <text x="324" y="54" class="mono white" font-weight="700">[F2] Errors(2)</text>
+
+  <rect x="424" y="41" width="118" height="18" class="badge-tab"/>
+  <text x="432" y="54" class="mono muted">[F3] Playbooks(1)</text>
+
+  <rect x="550" y="41" width="96" height="18" class="badge-tab"/>
+  <text x="558" y="54" class="mono green">[F4] Metrics</text>
+
+  <text x="668" y="54" class="mono green" font-weight="700">● 2.99M/s</text>
+  <text x="742" y="54" class="mono cyan">▁▂▄▆█▃▅</text>
+  <text x="804" y="54" class="mono white">| p95: 3ms | Err: 0.1% | FOLLOW</text>
 
   <!-- Sidebar -->
-  <rect x="14" y="72" width="248" height="348" class="panel"/>
-  <text x="26" y="92" class="mono cyan" font-weight="700">CONNECTIONS [Tab/Space]</text>
+  <rect x="14" y="74" width="252" height="364" class="panel"/>
+  <text x="26" y="94" class="title cyan">CONNECTIONS [Tab/Space]</text>
+  <line x1="24" y1="102" x2="256" y2="102" stroke="#21262d"/>
 
-  <circle cx="32" cy="116" r="4" class="green live-dot"/>
-  <text x="42" y="120" class="mono white" font-weight="700">[x] net-probe (LOCAL)</text>
-  <text x="42" y="135" class="mono muted">142 lines | 0 err | OK</text>
+  <g clip-path="url(#sidebar-clip)">
+    <circle cx="32" cy="122" r="4" class="green live-dot"/>
+    <text x="44" y="126" class="mono white" font-weight="700">[x] net-probe (LOCAL)</text>
+    <text x="44" y="142" class="mono muted">142 lines | 0 err | OK</text>
 
-  <circle cx="32" cy="160" r="4" class="green live-dot"/>
-  <text x="42" y="164" class="mono white" font-weight="700">[x] prod-pg (DATABASE)</text>
-  <text x="42" y="179" class="mono yellow">38 lines | 1 err | ALERT</text>
+    <circle cx="32" cy="168" r="4" class="green live-dot"/>
+    <text x="44" y="172" class="mono white" font-weight="700">[x] prod-pg (POSTGRES)</text>
+    <text x="44" y="188" class="mono yellow">38 lines  | 1 err | ALERT</text>
 
-  <circle cx="32" cy="204" r="4" class="green live-dot"/>
-  <text x="42" y="208" class="mono white" font-weight="700">[x] factory-mqtt (PLC)</text>
-  <text x="42" y="223" class="mono yellow">512 lines | 1 warn | OK</text>
+    <circle cx="32" cy="214" r="4" class="green live-dot"/>
+    <text x="44" y="218" class="mono white" font-weight="700">[x] factory-mqtt (PLC)</text>
+    <text x="44" y="234" class="mono yellow">512 lines | 1 err | OK</text>
 
-  <circle cx="32" cy="248" r="4" class="green live-dot"/>
-  <text x="42" y="252" class="mono white" font-weight="700">[x] mikrotik-hq (ROUTER)</text>
-  <text x="42" y="267" class="mono muted">64 lines | 0 err | OK</text>
+    <circle cx="32" cy="260" r="4" class="green live-dot"/>
+    <text x="44" y="264" class="mono white" font-weight="700">[x] mikrotik-hq (ROUTER)</text>
+    <text x="44" y="280" class="mono muted">64 lines  | 0 err | OK</text>
 
-  <circle cx="32" cy="292" r="4" class="green live-dot"/>
-  <text x="42" y="296" class="mono white" font-weight="700">[x] api-gateway (DOCKER)</text>
-  <text x="42" y="311" class="mono muted">890 lines | 0 err | OK</text>
+    <circle cx="32" cy="306" r="4" class="green live-dot"/>
+    <text x="44" y="310" class="mono white" font-weight="700">[x] api-gateway (DOCKER)</text>
+    <text x="44" y="326" class="mono muted">890 lines | 0 err | OK</text>
 
-  <rect x="24" y="338" width="228" height="68" rx="5" fill="#0d1117" stroke="#21262d"/>
-  <text x="34" y="357" class="mono cyan" font-weight="700">AIR-GAPPED CLI ALERTS</text>
-  <text x="34" y="375" class="mono muted">0 outbound webhooks.</text>
-  <text x="34" y="391" class="mono green">log_backup/ 7d Zstd+AEAD</text>
+    <rect x="24" y="352" width="232" height="72" rx="6" fill="#0d1117" stroke="#21262d"/>
+    <text x="36" y="372" class="title green">AIR-GAPPED CLI ALERTS</text>
+    <text x="36" y="392" class="mono muted">0 outbound webhooks</text>
+    <text x="36" y="410" class="mono cyan">log_backup/ 7d Zstd+AEAD</text>
+  </g>
 
   <!-- Main Live Stream -->
-  <rect x="270" y="72" width="636" height="348" class="panel"/>
-  <text x="284" y="92" class="mono cyan" font-weight="700">LIVE STREAM (1,646 matched) — Zero-Leak PII Redaction Active</text>
-  <line x1="284" y1="102" x2="892" y2="102" stroke="#30363d"/>
+  <rect x="276" y="74" width="750" height="364" class="panel"/>
+  <text x="290" y="94" class="title cyan">LIVE STREAM (1,646 matched) — Zero-Leak PII Redaction Active</text>
+  <line x1="288" y1="102" x2="1014" y2="102" stroke="#21262d"/>
 
-  <text x="284" y="124" class="mono cyan">INFO  [config-audit] 00:41:50 [CONFIG_RELOAD] active=[net-probe, prod-pg, factory-mqtt] | backup=log_backup(7d)</text>
-  <text x="284" y="148" class="mono green">INFO  [net-probe]    00:41:52 ↓18.4M ↑2.1M 3ms | @firefox-esr 192.168.1.8-&gt;149.154.167.99:443 | https tls flow</text>
-  <text x="284" y="172" class="mono red" font-weight="700">ERROR [prod-pg]      00:41:55 10.0.0.15 | [DB_DANGEROUS_DDL] pid=4128 sql=DROP TABLE audit_temp</text>
-  <text x="284" y="196" class="mono yellow">WARN  [prod-pg]      00:41:56 10.0.0.22 | [DB_LOCK_WAIT] pid=4190 waiting 12s on lock: UPDATE orders...</text>
-  <text x="284" y="220" class="mono green">INFO  [factory-mqtt] 00:41:58 factory/line1/plc01 | [MQTT_SENSOR] {"temp":44.2,"rpm":1450}</text>
-  <text x="284" y="244" class="mono yellow">WARN  [factory-mqtt] 00:42:01 factory/line2/plc04 | [PLC_THRESHOLD_ALERT] val=91.4 &gt; max=85.0</text>
-  <text x="284" y="268" class="mono red" font-weight="700">ERROR [factory-mqtt] 00:42:03 factory/line3/plc02 | [PLC_SENSOR_FAULT] E-STOP triggered on conveyor</text>
-  <text x="284" y="292" class="mono green">INFO  [mikrotik-hq]  00:42:05 RB4011 RouterOS 7.16 | cpu=14% ram=38% | ether1 ↓412M ↑88M</text>
-  <text x="284" y="316" class="mono green">INFO  [api-gateway]  00:42:06 POST /v1/auth token=***REDACTED*** status=200 latency=4ms</text>
-  <text x="284" y="340" class="mono cyan">INFO  [prod-pg]      00:42:10 [DB_HEALTH] pg ok | conns=18 | deadlocks=0 | rollbacks=2</text>
+  <g clip-path="url(#stream-clip)">
+    <text x="290" y="126" class="mono cyan">INFO  [config-audit] 00:41:50 [CONFIG_RELOAD] active=[net-probe, prod-pg, mqtt] | backup=7d</text>
+    <text x="290" y="152" class="mono green">INFO  [net-probe]    00:41:52 ↓18.4M ↑2.1M 3ms | @firefox 192.168.1.8-&gt;149.154.167.99:443</text>
+    <text x="290" y="178" class="mono red" font-weight="700">ERROR [prod-pg]      00:41:55 10.0.0.15 | [DB_DANGEROUS_DDL] pid=4128 DROP TABLE temp</text>
+    <text x="290" y="204" class="mono yellow">WARN  [prod-pg]      00:41:56 10.0.0.22 | [DB_LOCK_WAIT] pid=4190 waiting 12s on lock</text>
+    <text x="290" y="230" class="mono green">INFO  [factory-mqtt] 00:41:58 line1/plc01 | [MQTT_SENSOR] {"temp":44.2,"rpm":1450}</text>
+    <text x="290" y="256" class="mono yellow">WARN  [factory-mqtt] 00:42:01 line2/plc04 | [PLC_THRESHOLD_ALERT] val=91.4 &gt; max=85.0</text>
+    <text x="290" y="282" class="mono red" font-weight="700">ERROR [factory-mqtt] 00:42:03 line3/plc02 | [PLC_SENSOR_FAULT] E-STOP triggered</text>
+    <text x="290" y="308" class="mono green">INFO  [mikrotik-hq]  00:42:05 RB4011 v7.16 | cpu=14% ram=38% | ether1 ↓412M ↑88M</text>
+    <text x="290" y="334" class="mono green">INFO  [api-gateway]  00:42:06 POST /v1/auth token=***REDACTED*** status=200 (4ms)</text>
+    <text x="290" y="360" class="mono cyan">INFO  [prod-pg]      00:42:10 [DB_HEALTH] pg ok | conns=18 | deadlocks=0 | rollbacks=2</text>
 
-  <rect x="282" y="356" width="612" height="24" rx="4" fill="#1f2937"/>
-  <text x="290" y="372" class="mono white">Filter (/): level&gt;=warn (prod-pg | factory-mqtt)</text>
-  <rect x="638" y="360" width="8" height="14" class="cyan cursor"/>
+    <rect x="288" y="384" width="724" height="28" rx="5" fill="#1f2937" stroke="#30363d"/>
+    <text x="298" y="402" class="mono white">Filter (/): level&gt;=warn (prod-pg | factory-mqtt)</text>
+    <rect x="636" y="391" width="8" height="14" class="cyan cursor"/>
+  </g>
 
   <!-- Bottom Keybind Bar -->
-  <rect x="14" y="426" width="892" height="24" rx="4" fill="#161b22"/>
-  <text x="24" y="442" class="mono muted">[/] Filter  [c] Settings (DB/MQTT/MikroTik/Docker)  [e] Errors  [d] Today/All  [x] Export .md  [q] Quit</text>
+  <rect x="14" y="446" width="1012" height="24" rx="4" fill="#161b22"/>
+  <text x="26" y="462" class="mono muted">[/] Filter   [c] Settings (DB / MQTT / MikroTik / Docker)   [F1-F4] Tabs   [d] Today/All   [x] Export .md   [q] Quit</text>
 </svg>
