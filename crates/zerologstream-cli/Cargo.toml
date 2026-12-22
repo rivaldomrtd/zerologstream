@@ -13,7 +13,7 @@ section = "admin"
 priority = "optional"
 assets = [
     ["target/release/zerologstream", "usr/bin/zerologstream", "755"],
-    ["scripts/net_probe.sh", "usr/local/share/zerologstream/net_probe.sh", "755"],
+    ["../../scripts/net_probe.sh", "usr/local/share/zerologstream/net_probe.sh", "755"],
 ]
 
 [[bin]]

@@ -886,11 +886,7 @@ async fn poll_sqlite(spec: &DbConnSpec, tick_idx: u64) -> Result<Vec<Bytes>> {
             && !cq.trim().is_empty()
         {
             let mut stmt = conn.prepare(cq)?;
-            let col_names: Vec<String> = stmt
-                .column_names()
-                .iter()
-                .map(|s| (*s).to_string())
-                .collect();
+            let col_names: Vec<String> = stmt.column_names().map(str::to_string).collect();
             let mut rows = stmt.query([])?;
             let mut count = 0_usize;
             while let Some(r) = rows.next()? {
