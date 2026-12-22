@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 if [ ! -x "./target/release/zerologstream" ]; then
   echo "Building ZeroLogStream (by VALDOOS) release binary..."
-  cargo build --release -p zerologstream-cli
+  cargo build --release -p zerologstream-cli --features pcap
 fi
 
 echo "Installing zerologstream to /usr/local/bin/zerologstream (may ask for sudo)..."

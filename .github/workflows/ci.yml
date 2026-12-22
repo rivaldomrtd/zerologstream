@@ -29,9 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
 
   build-static-binaries:
     needs: [lint-and-test, security-audit]
@@ -42,14 +42,17 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             rustflags: ""
+            features: "--features pcap"
             artifact: zerologstream-linux-x86_64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             rustflags: "-C target-feature=+crt-static"
+            features: ""
             artifact: zerologstream-windows-x86_64.exe
           - os: macos-latest
             target: aarch64-apple-darwin
             rustflags: ""
+            features: ""
             artifact: zerologstream-macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
@@ -63,7 +66,7 @@ jobs:
       - name: Build static release binary
         env:
           RUSTFLAGS: ${{ matrix.rustflags }}
-        run: cargo build --release -p zerologstream-cli --target ${{ matrix.target }}
+        run: cargo build --release -p zerologstream-cli --target ${{ matrix.target }} ${{ matrix.features }}
       - name: Stage artifact
         shell: bash
         run: |
@@ -86,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo install cargo-deb --locked
-      - run: cargo deb -p zerologstream-cli
+      - run: cargo deb -p zerologstream-cli -- --features pcap
       - uses: actions/upload-artifact@v4
         with:
           name: zerologstream-deb

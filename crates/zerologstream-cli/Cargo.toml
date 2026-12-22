@@ -21,7 +21,7 @@ name = "zerologstream"
 path = "src/main.rs"
 
 [features]
-default = ["mqtt", "sqlserver", "mikrotik", "pcap"]
+default = ["mqtt", "sqlserver", "mikrotik"]
 mqtt = ["zerologstream-ingest/mqtt"]
 sqlserver = ["zerologstream-ingest/sqlserver"]
 mikrotik = ["zerologstream-ingest/mikrotik"]

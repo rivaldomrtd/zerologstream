@@ -6,7 +6,7 @@ authors.workspace = true
 license.workspace = true
 
 [features]
-default = ["mqtt", "sqlserver", "postgres", "mysql", "sqlite", "mikrotik", "pcap"]
+default = ["mqtt", "sqlserver", "postgres", "mysql", "sqlite", "mikrotik"]
 mqtt = ["dep:rumqttc"]
 sqlserver = ["dep:tiberius"]
 postgres = ["dep:tokio-postgres"]
