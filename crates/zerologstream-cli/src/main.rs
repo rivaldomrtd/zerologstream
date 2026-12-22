@@ -216,6 +216,7 @@ async fn main() -> Result<()> {
 
     let mut run_network = cli.network;
     let mut run_docker = cli.docker;
+    #[allow(unused_mut)]
     let mut run_pcap = cli.pcap;
     let mut run_audit = cli.audit;
 
