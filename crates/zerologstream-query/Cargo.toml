@@ -1,0 +1,16 @@
+[package]
+name = "zerologstream-query"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+memchr.workspace = true
+rayon.workspace = true
+regex.workspace = true
+thiserror.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
+
+[dev-dependencies]
+bytes.workspace = true

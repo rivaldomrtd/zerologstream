@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 280" width="100%" role="img" aria-label="ZeroLogStream Zero-Leak Air-Gapped Architecture">
+  <style>
+    .bg { fill: #0d1117; }
+    .box { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 8; }
+    .box-hi { fill: #161b22; stroke: #58a6ff; stroke-width: 1.8; rx: 8; }
+    .box-sec { fill: #161b22; stroke: #3fb950; stroke-width: 1.8; rx: 8; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; }
+    .arrow { stroke: #58a6ff; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+    @keyframes flow { to { stroke-dashoffset: -20; } }
+    .flow { animation: flow 1.2s linear infinite; }
+  </style>
+
+  <rect class="bg" width="920" height="280" rx="10"/>
+
+  <!-- Sources -->
+  <rect x="20" y="24" width="215" height="232" class="box"/>
+  <text x="36" y="48" class="title" fill="#58a6ff">1. MULTI-SOURCE INGEST</text>
+  <text x="36" y="76" class="mono" fill="#e6edf3">• Databases (PG/MySQL/MSSQL/SQLite)</text>
+  <text x="36" y="102" class="mono" fill="#e6edf3">• MQTT &amp; PLC (TLS/Watchdog)</text>
+  <text x="36" y="128" class="mono" fill="#e6edf3">• MikroTik RouterOS v7 + Syslog</text>
+  <text x="36" y="154" class="mono" fill="#e6edf3">• Docker Containers (bollard)</text>
+  <text x="36" y="180" class="mono" fill="#e6edf3">• Local Net / journald / pcap</text>
+  <text x="36" y="206" class="mono" fill="#e6edf3">• Files / Glob / Stdin / Exec</text>
+  <text x="36" y="236" class="mono" fill="#8b949e">Hot-Reload via [c] Settings</text>
+
+  <path d="M 235 140 L 285 140" class="arrow flow"/>
+
+  <!-- Core Pipeline -->
+  <rect x="285" y="24" width="290" height="232" class="box-hi"/>
+  <text x="303" y="48" class="title" fill="#58a6ff">2. ZERO-LEAK CORE ENGINE</text>
+  <rect x="303" y="64" width="254" height="44" rx="5" fill="#0d1117" stroke="#30363d"/>
+  <text x="315" y="83" class="mono" fill="#3fb950" font-weight="700">SIMD Fast-Path Parser</text>
+  <text x="315" y="99" class="mono" fill="#8b949e">2.99M lines/sec • Aho-Corasick</text>
+
+  <rect x="303" y="118" width="254" height="44" rx="5" fill="#0d1117" stroke="#30363d"/>
+  <text x="315" y="137" class="mono" fill="#d29922" font-weight="700">Zero-Leak PII/Secret Redactor</text>
+  <text x="315" y="153" class="mono" fill="#8b949e">Masks tokens, passwords &amp; keys</text>
+
+  <rect x="303" y="172" width="254" height="44" rx="5" fill="#0d1117" stroke="#30363d"/>
+  <text x="315" y="191" class="mono" fill="#58a6ff" font-weight="700">Bounded RingBuffer + Metrics</text>
+  <text x="315" y="207" class="mono" fill="#8b949e">2.60M lines/sec • 128 MiB RAM cap</text>
+
+  <text x="303" y="238" class="mono" fill="#8b949e">#![forbid(unsafe_code)] in core crates</text>
+
+  <path d="M 575 140 L 625 140" class="arrow flow"/>
+
+  <!-- Air-Gapped Outputs -->
+  <rect x="625" y="24" width="275" height="232" class="box-sec"/>
+  <text x="642" y="48" class="title" fill="#3fb950">3. AIR-GAPPED CLI OUTPUTS</text>
+  <text x="642" y="78" class="mono" fill="#e6edf3">• 30 FPS Cockpit TUI ([F1]-[F3])</text>
+  <text x="642" y="104" class="mono" fill="#e6edf3">• In-CLI Error &amp; Playbook Alerts</text>
+  <text x="642" y="130" class="mono" fill="#e6edf3">• [CONFIG_RELOAD] Audit Trail</text>
+  <text x="642" y="156" class="mono" fill="#e6edf3">• 7-Day Encrypted Zstd Backup</text>
+  <text x="652" y="174" class="mono" fill="#8b949e">(log_backup/ • ChaCha20-Poly1305)</text>
+  <text x="642" y="202" class="mono" fill="#e6edf3">• `zerologstream audit list/read`</text>
+  <rect x="642" y="218" width="240" height="24" rx="4" fill="#132f20" stroke="#3fb950"/>
+  <text x="652" y="234" class="mono" fill="#3fb950" font-weight="700">100% Local • 0 Outbound Webhooks</text>
+</svg>

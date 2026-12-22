@@ -1,0 +1,65 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/zerologstream-core",
+    "crates/zerologstream-ingest",
+    "crates/zerologstream-query",
+    "crates/zerologstream-metrics",
+    "crates/zerologstream-remediate",
+    "crates/zerologstream-tui",
+    "crates/zerologstream-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["VALDOOS"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/valdoos/zerologstream"
+description = "Ultra-fast, zero-leak log streamer, analyzer & cockpit TUI in Rust"
+
+[workspace.dependencies]
+aho-corasick = "1.1"
+anyhow = "1.0"
+async-trait = "0.1"
+bollard = "0.18"
+bytes = "1.9"
+chacha20poly1305 = "0.10"
+clap = { version = "4.5", features = ["derive"] }
+compact_str = "0.8"
+criterion = { version = "0.5", features = ["html_reports"] }
+crossbeam-channel = "0.5"
+crossterm = "0.28"
+etherparse = "0.17"
+futures-util = "0.3"
+hdrhistogram = "7.5"
+interprocess = "2.2"
+memchr = "2.7"
+mysql_async = { version = "0.34", default-features = false, features = ["minimal-rust"] }
+parking_lot = "0.12"
+pnet_datalink = "0.35"
+postcard = { version = "1.1", features = ["alloc"] }
+ratatui = "0.29"
+rayon = "1.10"
+redb = "2.4"
+regex = "1.11"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rumqttc = "0.24"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sonic-rs = "0.3"
+thiserror = "2.0"
+tiberius = { version = "0.12", default-features = false, features = ["rustls", "tds73"] }
+tokio = { version = "1.42", features = ["full"] }
+tokio-postgres = "0.7"
+tokio-util = { version = "0.7", features = ["compat"] }
+toml = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+zstd = "0.13"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

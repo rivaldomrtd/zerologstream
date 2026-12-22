@@ -1,0 +1,16 @@
+[package]
+name = "zerologstream-remediate"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+redb.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
+zerologstream-query = { path = "../zerologstream-query" }
+
+[dev-dependencies]
+bytes.workspace = true

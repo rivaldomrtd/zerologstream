@@ -1,0 +1,23 @@
+[package]
+name = "zerologstream-tui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+crossbeam-channel.workspace = true
+crossterm.workspace = true
+parking_lot.workspace = true
+ratatui.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
+zerologstream-ingest = { path = "../zerologstream-ingest" }
+zerologstream-metrics = { path = "../zerologstream-metrics" }
+zerologstream-query = { path = "../zerologstream-query" }
+zerologstream-remediate = { path = "../zerologstream-remediate" }
+
+[dev-dependencies]
+toml.workspace = true

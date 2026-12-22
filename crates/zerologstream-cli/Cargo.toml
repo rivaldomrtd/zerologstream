@@ -1,0 +1,47 @@
+[package]
+name = "zerologstream-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description.workspace = true
+
+[package.metadata.deb]
+name = "zerologstream"
+maintainer = "VALDOOS"
+section = "admin"
+priority = "optional"
+assets = [
+    ["target/release/zerologstream", "usr/bin/zerologstream", "755"],
+    ["scripts/net_probe.sh", "usr/local/share/zerologstream/net_probe.sh", "755"],
+]
+
+[[bin]]
+name = "zerologstream"
+path = "src/main.rs"
+
+[features]
+default = ["mqtt", "sqlserver", "mikrotik", "pcap"]
+mqtt = ["zerologstream-ingest/mqtt"]
+sqlserver = ["zerologstream-ingest/sqlserver"]
+mikrotik = ["zerologstream-ingest/mikrotik"]
+pcap = ["zerologstream-ingest/pcap"]
+
+[dependencies]
+anyhow.workspace = true
+bytes.workspace = true
+clap.workspace = true
+crossbeam-channel.workspace = true
+crossterm.workspace = true
+interprocess.workspace = true
+parking_lot.workspace = true
+postcard.workspace = true
+ratatui.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
+zerologstream-ingest = { path = "../zerologstream-ingest" }
+zerologstream-metrics = { path = "../zerologstream-metrics" }
+zerologstream-remediate = { path = "../zerologstream-remediate" }
+zerologstream-tui = { path = "../zerologstream-tui" }

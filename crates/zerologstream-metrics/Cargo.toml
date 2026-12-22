@@ -1,0 +1,14 @@
+[package]
+name = "zerologstream-metrics"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+hdrhistogram.workspace = true
+memchr.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
+
+[dev-dependencies]
+bytes.workspace = true

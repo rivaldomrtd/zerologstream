@@ -1,0 +1,36 @@
+[package]
+name = "zerologstream-ingest"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = ["mqtt", "sqlserver", "postgres", "mysql", "sqlite", "mikrotik", "pcap"]
+mqtt = ["dep:rumqttc"]
+sqlserver = ["dep:tiberius"]
+postgres = ["dep:tokio-postgres"]
+mysql = ["dep:mysql_async"]
+sqlite = ["dep:rusqlite"]
+mikrotik = ["dep:reqwest", "dep:serde_json"]
+pcap = ["dep:pnet_datalink", "dep:etherparse"]
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+bollard.workspace = true
+bytes.workspace = true
+crossbeam-channel.workspace = true
+etherparse = { workspace = true, optional = true }
+futures-util.workspace = true
+mysql_async = { workspace = true, optional = true }
+pnet_datalink = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+rumqttc = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+tiberius = { workspace = true, optional = true }
+tokio.workspace = true
+tokio-postgres = { workspace = true, optional = true }
+tokio-util.workspace = true
+zerologstream-core = { path = "../zerologstream-core" }
