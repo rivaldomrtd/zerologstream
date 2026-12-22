@@ -44,11 +44,7 @@ impl LogSource for TcpLineSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let listener = TcpListener::bind(&self.bind_addr).await?;
         loop {
             tokio::select! {
@@ -122,11 +118,7 @@ impl LogSource for UdpLineSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let socket = UdpSocket::bind(&self.bind_addr).await?;
         let mut buf = vec![0_u8; 65_535];
 
@@ -187,11 +179,7 @@ impl LogSource for ExecSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let mut child = Command::new(&self.program)
             .args(&self.args)
             .stdout(Stdio::piped())

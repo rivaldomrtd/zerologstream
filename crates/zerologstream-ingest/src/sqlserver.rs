@@ -68,11 +68,7 @@ impl LogSource for SqlServerSource {
         SourceKind::Database
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let mut tick = tokio::time::interval(self.poll_interval);
         let mut client_opt = connect_tiberius(&self.conn_str).await.ok();
 

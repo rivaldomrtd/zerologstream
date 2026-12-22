@@ -58,9 +58,17 @@ impl BoundedRingBuffer {
     }
 
     /// Registers a new log source (or returns the existing [`SourceId`] on hot-reload).
-    pub fn register_source(&mut self, name: impl Into<CompactString>, kind: SourceKind) -> SourceId {
+    pub fn register_source(
+        &mut self,
+        name: impl Into<CompactString>,
+        kind: SourceKind,
+    ) -> SourceId {
         let name = name.into();
-        if let Some(existing) = self.sources.iter().find(|s| s.name == name && s.kind == kind) {
+        if let Some(existing) = self
+            .sources
+            .iter()
+            .find(|s| s.name == name && s.kind == kind)
+        {
             return existing.id;
         }
         let id = u16::try_from(self.sources.len()).unwrap_or(u16::MAX);

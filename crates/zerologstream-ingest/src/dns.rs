@@ -60,11 +60,7 @@ impl LogSource for DnsAuditSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let socket = std::sync::Arc::new(UdpSocket::bind(&self.bind_addr).await?);
         let upstream_addr: SocketAddr = self.upstream.parse()?;
         let mut buf = vec![0_u8; 4096];
@@ -119,13 +115,12 @@ impl LogSource for DnsAuditSource {
 #[must_use]
 pub fn is_watchlist_domain(domain: &str, watchlist: &[String]) -> bool {
     let lower = domain.to_ascii_lowercase();
-    if lower.ends_with(".onion")
-        || lower.contains("phish")
-        || lower.contains("malware")
-    {
+    if lower.ends_with(".onion") || lower.contains("phish") || lower.contains("malware") {
         return true;
     }
-    watchlist.iter().any(|w| lower == *w || lower.ends_with(&format!(".{w}")))
+    watchlist
+        .iter()
+        .any(|w| lower == *w || lower.ends_with(&format!(".{w}")))
 }
 
 /// Extracts the first QNAME domain string from a raw DNS query packet (RFC 1035).

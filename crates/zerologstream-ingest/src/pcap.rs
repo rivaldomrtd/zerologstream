@@ -43,11 +43,7 @@ impl LogSource for PacketInspectorSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let all_ifaces = interfaces();
         let iface = if let Some(ref target) = self.iface_name {
             all_ifaces
@@ -199,13 +195,7 @@ pub fn extract_tls_sni(data: &[u8]) -> Option<String> {
 #[must_use]
 pub fn extract_cleartext_l7(payload: &[u8]) -> Option<String> {
     const PREFIXES: [&[u8]; 7] = [
-        b"GET ",
-        b"POST ",
-        b"PUT ",
-        b"DELETE ",
-        b"HTTP/1.",
-        b"USER ",
-        b"PASS ",
+        b"GET ", b"POST ", b"PUT ", b"DELETE ", b"HTTP/1.", b"USER ", b"PASS ",
     ];
     if !PREFIXES.iter().any(|p| payload.starts_with(p)) {
         return None;

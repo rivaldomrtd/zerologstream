@@ -12,13 +12,22 @@ use zerologstream_core::{AuditArchive, ZeroLogConfig};
 pub async fn run_doctor(config_path: Option<&Path>) -> Result<()> {
     println!("ZeroLogStream Doctor (by VALDOOS) — Pre-Flight Diagnostics");
     println!("-----------------------------------------------------------");
-    println!("[OK] OS / Arch: {} / {}", std::env::consts::OS, std::env::consts::ARCH);
+    println!(
+        "[OK] OS / Arch: {} / {}",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
 
     let cfg_path = config_path.unwrap_or_else(|| Path::new("zerologstream.toml"));
     if cfg_path.exists() {
         match ZeroLogConfig::from_file(cfg_path) {
             Ok(cfg) => {
-                println!("[OK] Config valid: {} ({} sources, {} playbooks)", cfg_path.display(), cfg.sources.len(), cfg.playbooks.len());
+                println!(
+                    "[OK] Config valid: {} ({} sources, {} playbooks)",
+                    cfg_path.display(),
+                    cfg.sources.len(),
+                    cfg.playbooks.len()
+                );
                 for src in &cfg.sources {
                     if src.kind == "mqtt" {
                         let host = src.broker.as_deref().unwrap_or("127.0.0.1");
@@ -28,14 +37,19 @@ pub async fn run_doctor(config_path: Option<&Path>) -> Result<()> {
                             TcpStream::connect_timeout(&sa, Duration::from_millis(800)).ok()
                         }) {
                             Some(_) => println!("[OK] MQTT reachable: {addr}"),
-                            None => println!("[WARN] MQTT unreachable (check broker/firewall): {addr}"),
+                            None => {
+                                println!("[WARN] MQTT unreachable (check broker/firewall): {addr}")
+                            }
                         }
                     }
                     if let Some(ref conn) = src.connection_string {
                         if resolve_env_secret(conn).is_some() {
                             println!("[OK] Secret resolved for source {:?}", src.name);
                         } else {
-                            println!("[WARN] Missing env secret '{conn}' for source {:?}", src.name);
+                            println!(
+                                "[WARN] Missing env secret '{conn}' for source {:?}",
+                                src.name
+                            );
                         }
                     }
                 }
@@ -43,11 +57,17 @@ pub async fn run_doctor(config_path: Option<&Path>) -> Result<()> {
             Err(e) => println!("[FAIL] Config parse error in {}: {e}", cfg_path.display()),
         }
     } else {
-        println!("[INFO] No {} found (zero-config CLI mode ready; run `zerologstream init` to create one).", cfg_path.display());
+        println!(
+            "[INFO] No {} found (zero-config CLI mode ready; run `zerologstream init` to create one).",
+            cfg_path.display()
+        );
     }
 
     match zerologstream_ingest::docker::discover_docker_containers(None).await {
-        Ok(c) => println!("[OK] Docker socket reachable ({} running containers)", c.len()),
+        Ok(c) => println!(
+            "[OK] Docker socket reachable ({} running containers)",
+            c.len()
+        ),
         Err(_) => println!("[INFO] Docker socket not reachable (optional unless --docker is used)"),
     }
 
@@ -80,25 +100,26 @@ pub fn run_audit_list(config_path: Option<&Path>) -> Result<()> {
         println!("(No daily backup files yet in {})", sec.dir);
     } else {
         for (day, bytes) in days {
-            println!("  {day}  —  {:.2} KiB (Zstd + ChaCha20)", bytes as f64 / 1024.0);
+            println!(
+                "  {day}  —  {:.2} KiB (Zstd + ChaCha20)",
+                bytes as f64 / 1024.0
+            );
         }
     }
     Ok(())
 }
 
 /// Decrypts and prints logs from a specific UTC day (`zerologstream audit read --day YYYY-MM-DD`).
-pub fn run_audit_read(
-    config_path: Option<&Path>,
-    day: &str,
-    filter: Option<&str>,
-) -> Result<()> {
+pub fn run_audit_read(config_path: Option<&Path>, day: &str, filter: Option<&str>) -> Result<()> {
     let sec = load_audit_section(config_path);
     let archive = AuditArchive::open(&sec)?;
     let raw = archive.read_day(day)?;
     let text = String::from_utf8_lossy(&raw);
     for line in text.lines() {
         if let Some(pat) = filter
-            && !line.to_ascii_lowercase().contains(&pat.to_ascii_lowercase())
+            && !line
+                .to_ascii_lowercase()
+                .contains(&pat.to_ascii_lowercase())
         {
             continue;
         }
@@ -144,7 +165,9 @@ pub fn install_service(config_path: &Path) -> Result<()> {
     #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     {
         let _ = (exe, abs_cfg);
-        println!("Service template generation is supported on Linux (systemd) and Windows (sc.exe).");
+        println!(
+            "Service template generation is supported on Linux (systemd) and Windows (sc.exe)."
+        );
     }
 
     Ok(())

@@ -127,7 +127,10 @@ pub fn handle_db_modal_key(state: &mut DbModalState, key: KeyEvent, db_toggle: &
                 }
                 *db_toggle = !state.connections.is_empty();
                 state.editing_form = false;
-                state.test_status = Some("DB connection staged. Press Enter in Settings to Save & Hot-Reload.".to_string());
+                state.test_status = Some(
+                    "DB connection staged. Press Enter in Settings to Save & Hot-Reload."
+                        .to_string(),
+                );
             }
             KeyCode::Backspace => pop_form_char(&mut state.form, state.field_idx),
             KeyCode::Char(c) => push_form_char(&mut state.form, state.field_idx, c),
@@ -340,26 +343,30 @@ pub fn render_db_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &DbModalSt
         .connections
         .iter()
         .map(|c| {
-            ListItem::new(vec![
-                Line::from(vec![
-                    Span::styled(
-                        format!("[{}] ", c.provider.as_str().to_ascii_uppercase()),
-                        Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-                    ),
-                    Span::styled(
-                        c.name.clone(),
-                        Style::default().add_modifier(Modifier::BOLD),
-                    ),
-                    Span::raw(format!(
-                        " — {}@{}:{}/{} (ssl={})",
-                        if c.username.is_empty() { "local" } else { &c.username },
-                        c.host,
-                        c.port,
-                        c.database,
-                        c.ssl_mode.as_str()
-                    )),
-                ]),
-            ])
+            ListItem::new(vec![Line::from(vec![
+                Span::styled(
+                    format!("[{}] ", c.provider.as_str().to_ascii_uppercase()),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    c.name.clone(),
+                    Style::default().add_modifier(Modifier::BOLD),
+                ),
+                Span::raw(format!(
+                    " — {}@{}:{}/{} (ssl={})",
+                    if c.username.is_empty() {
+                        "local"
+                    } else {
+                        &c.username
+                    },
+                    c.host,
+                    c.port,
+                    c.database,
+                    c.ssl_mode.as_str()
+                )),
+            ])])
         })
         .collect();
 
@@ -376,7 +383,8 @@ pub fn render_db_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &DbModalSt
     let title = if let Some(ref status) = state.test_status {
         format!(" DATABASE MANAGER ({status}) [a: Add | e: Edit | t: Test | d: Del | Esc: Back] ")
     } else {
-        " DATABASE MANAGER [a: Add | e: Edit | t: Test Connection | d: Delete | Esc: Back] ".to_string()
+        " DATABASE MANAGER [a: Add | e: Edit | t: Test Connection | d: Delete | Esc: Back] "
+            .to_string()
     };
 
     let list = List::new(items)

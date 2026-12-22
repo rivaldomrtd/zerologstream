@@ -5,8 +5,7 @@ use std::time::Duration;
 use anyhow::Result;
 use bytes::Bytes;
 use interprocess::local_socket::{
-    GenericFilePath, GenericNamespaced, ListenerOptions, Stream, ToFsName, ToNsName,
-    prelude::*,
+    GenericFilePath, GenericNamespaced, ListenerOptions, Stream, ToFsName, ToNsName, prelude::*,
 };
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};

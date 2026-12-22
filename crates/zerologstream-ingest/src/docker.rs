@@ -40,11 +40,10 @@ pub async fn discover_docker_containers(
     let mut out = Vec::new();
     for c in containers {
         let Some(id) = c.id else { continue };
-        let raw_name = c
-            .names
-            .as_deref()
-            .and_then(|n| n.first())
-            .map_or_else(|| id.chars().take(12).collect(), |s| s.trim_start_matches('/').to_string());
+        let raw_name = c.names.as_deref().and_then(|n| n.first()).map_or_else(
+            || id.chars().take(12).collect(),
+            |s| s.trim_start_matches('/').to_string(),
+        );
 
         if let Some(filter) = name_filter
             && !raw_name.contains(filter)
@@ -91,11 +90,7 @@ impl LogSource for DockerContainerSource {
         SourceKind::Docker
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let docker = Docker::connect_with_local_defaults()?;
         let opts = LogsOptions::<String> {
             follow: true,

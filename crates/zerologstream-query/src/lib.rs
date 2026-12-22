@@ -248,8 +248,18 @@ mod tests {
 
     #[test]
     fn aggregates_error_groups_by_fingerprint() {
-        let e1 = build_log_entry(1, 100, 0, Bytes::from_static(b"ERROR sensor-1 CRC mismatch"));
-        let e2 = build_log_entry(2, 101, 1, Bytes::from_static(b"ERROR sensor-2 CRC mismatch"));
+        let e1 = build_log_entry(
+            1,
+            100,
+            0,
+            Bytes::from_static(b"ERROR sensor-1 CRC mismatch"),
+        );
+        let e2 = build_log_entry(
+            2,
+            101,
+            1,
+            Bytes::from_static(b"ERROR sensor-2 CRC mismatch"),
+        );
         let e3 = build_log_entry(3, 102, 0, Bytes::from_static(b"INFO all ok"));
         let groups = aggregate_error_groups(&[e1, e2, e3]);
         assert_eq!(groups.len(), 1);

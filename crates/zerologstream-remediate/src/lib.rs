@@ -73,13 +73,21 @@ pub const fn diagnostic_hint(kind: ErrorKind) -> &'static str {
 #[must_use]
 pub fn smart_diagnose(kind: ErrorKind, raw_text: &str) -> &'static str {
     let lower = raw_text.to_ascii_lowercase();
-    if lower.contains("telnet") || lower.contains(":23 ") || lower.contains("port 23") || lower.contains("cleartext") {
+    if lower.contains("telnet")
+        || lower.contains(":23 ")
+        || lower.contains("port 23")
+        || lower.contains("cleartext")
+    {
         return "Protokol cleartext/Telnet (port 23) terdeteksi! Kredensial bisa disadap di jaringan — matikan Telnet dan ganti ke SSH/TLS.";
     }
     if lower.contains("winbox") || lower.contains("8291") {
         return "Akses/Brute-force Winbox (8291) terdeteksi! Batasi Winbox hanya untuk IP manajemen di MikroTik (`/ip service`).";
     }
-    if lower.contains("brute") || lower.contains("auth failed") || lower.contains(":22") || lower.contains("3389") {
+    if lower.contains("brute")
+        || lower.contains("auth failed")
+        || lower.contains(":22")
+        || lower.contains("3389")
+    {
         return "Percobaan brute-force SSH/RDP terdeteksi! Aktifkan fail2ban / address-list block di router & wajibkan SSH Key.";
     }
     if lower.contains("port scan") || lower.contains("syn flood") {
@@ -289,7 +297,8 @@ impl PlaybookEngine {
                 let outcome = if retries >= rule.cfg.max_retries {
                     PlaybookOutcome::CircuitBreakerOpen
                 } else if last_exec > 0
-                    && now_sec.saturating_sub(last_exec) < i64::try_from(rule.cfg.cooldown_sec).unwrap_or(i64::MAX)
+                    && now_sec.saturating_sub(last_exec)
+                        < i64::try_from(rule.cfg.cooldown_sec).unwrap_or(i64::MAX)
                 {
                     PlaybookOutcome::SkippedCooldown
                 } else if self.dry_run {
@@ -392,17 +401,32 @@ mod tests {
             let store = DaemonStateStore::open(&tmp).unwrap();
             let mut engine = PlaybookEngine::new(vec![pb.clone()], false, Some(store));
 
-            let e1 = build_log_entry(1, 1_000 * 1_000_000_000, 0, Bytes::from_static(b"ERROR overheat"));
+            let e1 = build_log_entry(
+                1,
+                1_000 * 1_000_000_000,
+                0,
+                Bytes::from_static(b"ERROR overheat"),
+            );
             let res1 = engine.evaluate_batch(&[e1], &sources);
             assert_eq!(res1[0].outcome, PlaybookOutcome::Executed);
 
             // Within 300s cooldown -> skipped
-            let e2 = build_log_entry(2, 1_050 * 1_000_000_000, 0, Bytes::from_static(b"ERROR overheat"));
+            let e2 = build_log_entry(
+                2,
+                1_050 * 1_000_000_000,
+                0,
+                Bytes::from_static(b"ERROR overheat"),
+            );
             let res2 = engine.evaluate_batch(&[e2], &sources);
             assert_eq!(res2[0].outcome, PlaybookOutcome::SkippedCooldown);
 
             // After cooldown -> second execution
-            let e3 = build_log_entry(3, 1_400 * 1_000_000_000, 0, Bytes::from_static(b"ERROR overheat"));
+            let e3 = build_log_entry(
+                3,
+                1_400 * 1_000_000_000,
+                0,
+                Bytes::from_static(b"ERROR overheat"),
+            );
             let res3 = engine.evaluate_batch(&[e3], &sources);
             assert_eq!(res3[0].outcome, PlaybookOutcome::Executed);
         }
@@ -411,7 +435,12 @@ mod tests {
         {
             let store = DaemonStateStore::open(&tmp).unwrap();
             let mut engine = PlaybookEngine::new(vec![pb], false, Some(store));
-            let e4 = build_log_entry(4, 2_000 * 1_000_000_000, 0, Bytes::from_static(b"ERROR overheat"));
+            let e4 = build_log_entry(
+                4,
+                2_000 * 1_000_000_000,
+                0,
+                Bytes::from_static(b"ERROR overheat"),
+            );
             let res4 = engine.evaluate_batch(&[e4], &sources);
             assert_eq!(res4[0].outcome, PlaybookOutcome::CircuitBreakerOpen);
         }
@@ -427,9 +456,15 @@ mod tests {
 
     #[test]
     fn smart_diagnose_identifies_security_vulns() {
-        let msg = smart_diagnose(ErrorKind::SecurityVuln, "WARN cleartext telnet port 23 active");
+        let msg = smart_diagnose(
+            ErrorKind::SecurityVuln,
+            "WARN cleartext telnet port 23 active",
+        );
         assert!(msg.contains("Telnet"));
-        let winbox = smart_diagnose(ErrorKind::SecurityVuln, "WARN remote admin winbox port 8291");
+        let winbox = smart_diagnose(
+            ErrorKind::SecurityVuln,
+            "WARN remote admin winbox port 8291",
+        );
         assert!(winbox.contains("Winbox"));
     }
 }

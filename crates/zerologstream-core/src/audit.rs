@@ -74,8 +74,8 @@ impl AuditArchive {
         let compressed = zstd::bulk::compress(plaintext, self.zstd_level)
             .map_err(|e| AuditError::Compression(e.to_string()))?;
 
-        let cipher = ChaCha20Poly1305::new_from_slice(self.key.as_ref())
-            .map_err(|_| AuditError::Crypto)?;
+        let cipher =
+            ChaCha20Poly1305::new_from_slice(self.key.as_ref()).map_err(|_| AuditError::Crypto)?;
 
         let mut nonce_bytes = [0_u8; 12];
         OsRng.fill_bytes(&mut nonce_bytes);
@@ -109,8 +109,8 @@ impl AuditArchive {
         let mut data = Vec::new();
         file.read_to_end(&mut data)?;
 
-        let cipher = ChaCha20Poly1305::new_from_slice(self.key.as_ref())
-            .map_err(|_| AuditError::Crypto)?;
+        let cipher =
+            ChaCha20Poly1305::new_from_slice(self.key.as_ref()).map_err(|_| AuditError::Crypto)?;
 
         let mut out = Vec::new();
         let mut cursor = 0;

@@ -314,7 +314,11 @@ pub fn render_mqtt_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &MqttMod
             "*".repeat(state.form.password.len().min(16))
         };
         let port_s = state.form.port.to_string();
-        let tls_s = if state.form.tls { "true (MQTTS)" } else { "false (TCP)" };
+        let tls_s = if state.form.tls {
+            "true (MQTTS)"
+        } else {
+            "false (TCP)"
+        };
         let qos_s = format!("QoS {}", state.form.qos.as_u8());
         let off_s = format!("{}s (0=off)", state.form.offline_sec);
         let min_s = if state.min_buf.is_empty() {
@@ -390,7 +394,9 @@ pub fn render_mqtt_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &MqttMod
             ListItem::new(Line::from(vec![
                 Span::styled(
                     if c.tls { "[MQTTS] " } else { "[MQTT]  " },
-                    Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(
                     c.name.clone(),

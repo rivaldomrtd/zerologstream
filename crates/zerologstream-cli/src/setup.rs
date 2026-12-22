@@ -34,10 +34,7 @@ pub async fn run_mikrotik_cli_setup() -> Result<()> {
         "1) URL RouterOS REST API (cth: https://192.168.88.1)",
         "https://192.168.88.1",
     )?;
-    let insecure_ans = prompt_with_default(
-        "2) Terima sertifikat HTTPS self-signed? (y/n)",
-        "y",
-    )?;
+    let insecure_ans = prompt_with_default("2) Terima sertifikat HTTPS self-signed? (y/n)", "y")?;
     let tls_insecure = matches!(insecure_ans.to_ascii_lowercase().as_str(), "y" | "yes");
 
     let username = prompt_with_default("3) Username RouterOS", "admin")?;

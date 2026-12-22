@@ -85,7 +85,9 @@ pub fn run_auto_launcher() -> Result<LaunchChoice> {
             let header = Paragraph::new(Line::from(vec![
                 Span::styled(
                     " [ZeroLogStream • VALDOOS] ",
-                    Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
                 ),
                 Span::raw("Choose your mode or configure connectors:"),
             ]))
@@ -98,7 +100,9 @@ pub fn run_auto_launcher() -> Result<LaunchChoice> {
                     ListItem::new(vec![
                         Line::from(Span::styled(
                             *title,
-                            Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
+                            Style::default()
+                                .fg(Color::Green)
+                                .add_modifier(Modifier::BOLD),
                         )),
                         Line::from(Span::styled(
                             format!("    {desc}"),
@@ -111,7 +115,11 @@ pub fn run_auto_launcher() -> Result<LaunchChoice> {
             let mut state = ListState::default();
             state.select(Some(idx));
             let list = List::new(items)
-                .block(Block::default().title(" QUICK LAUNCH ").borders(Borders::ALL))
+                .block(
+                    Block::default()
+                        .title(" QUICK LAUNCH ")
+                        .borders(Borders::ALL),
+                )
                 .highlight_style(Style::default().bg(Color::DarkGray));
             f.render_stateful_widget(list, chunks[1], &mut state);
 

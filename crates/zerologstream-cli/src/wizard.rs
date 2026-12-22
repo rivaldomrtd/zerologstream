@@ -111,7 +111,9 @@ pub fn run_setup_wizard(preset: Option<&str>) -> Result<()> {
             let header = Paragraph::new(Line::from(vec![
                 Span::styled(
                     " [ZeroLogStream • VALDOOS] Setup Wizard ",
-                    Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
                 ),
                 Span::raw("— Select connectors & features to enable"),
             ]))
@@ -149,8 +151,8 @@ pub fn run_setup_wizard(preset: Option<&str>) -> Result<()> {
                 .highlight_style(Style::default().bg(Color::DarkGray));
             f.render_stateful_widget(list, chunks[1], &mut list_state);
 
-            let footer = Paragraph::new(status_msg.as_str())
-                .block(Block::default().borders(Borders::ALL));
+            let footer =
+                Paragraph::new(status_msg.as_str()).block(Block::default().borders(Borders::ALL));
             f.render_widget(footer, chunks[2]);
         })?;
 
@@ -232,7 +234,9 @@ fn generate_files(
     ));
 
     if files {
-        toml.push_str("[[sources]]\ntype = \"file\"\nname = \"local-logs\"\npaths = [\"./app.log\"]\n\n");
+        toml.push_str(
+            "[[sources]]\ntype = \"file\"\nname = \"local-logs\"\npaths = [\"./app.log\"]\n\n",
+        );
     }
     if docker {
         toml.push_str("[[sources]]\ntype = \"docker\"\nfilter = \"\"\n\n");

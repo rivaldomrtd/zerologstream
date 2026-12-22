@@ -16,10 +16,12 @@ use tokio_util::sync::CancellationToken;
 use zerologstream_core::audit::format_utc_day;
 use zerologstream_core::config::resolve_env_secret;
 use zerologstream_core::parser::build_log_entry;
-use zerologstream_core::{AuditArchive, BoundedRingBuffer, BufferConfig, SourceKind, ZeroLogConfig};
+use zerologstream_core::{
+    AuditArchive, BoundedRingBuffer, BufferConfig, SourceKind, ZeroLogConfig,
+};
+use zerologstream_ingest::database::{DbAuditSource, DbConnSpec, DbProvider, DbSslMode};
 use zerologstream_ingest::dns::DnsAuditSource;
 use zerologstream_ingest::docker::{DockerContainerSource, discover_docker_containers};
-use zerologstream_ingest::database::{DbAuditSource, DbConnSpec, DbProvider, DbSslMode};
 #[cfg(feature = "mikrotik")]
 use zerologstream_ingest::mikrotik::MikroTikSource;
 #[cfg(feature = "mqtt")]
@@ -643,7 +645,9 @@ async fn main() -> Result<()> {
     });
 
     if cli.daemon {
-        println!("ZeroLogStream daemon (by VALDOOS) running. Stop with 'zerologstream stop' or Ctrl+C.");
+        println!(
+            "ZeroLogStream daemon (by VALDOOS) running. Stop with 'zerologstream stop' or Ctrl+C."
+        );
         #[cfg(unix)]
         {
             use tokio::signal::unix::{SignalKind, signal};
@@ -746,7 +750,9 @@ async fn spawn_config_sources(
                     .bind
                     .clone()
                     .unwrap_or_else(|| "127.0.0.1:5514".to_string());
-                let src_id = buffer.write().register_source(name.clone(), SourceKind::Network);
+                let src_id = buffer
+                    .write()
+                    .register_source(name.clone(), SourceKind::Network);
                 spawn_source(Box::new(TcpLineSource::new(src_id, name, bind)), tx, cancel);
             }
             "udp" => {
@@ -755,7 +761,9 @@ async fn spawn_config_sources(
                     .bind
                     .clone()
                     .unwrap_or_else(|| "0.0.0.0:5514".to_string());
-                let src_id = buffer.write().register_source(name.clone(), SourceKind::Network);
+                let src_id = buffer
+                    .write()
+                    .register_source(name.clone(), SourceKind::Network);
                 spawn_source(Box::new(UdpLineSource::new(src_id, name, bind)), tx, cancel);
             }
             "dns_audit" => {
@@ -772,7 +780,9 @@ async fn spawn_config_sources(
                     .clone()
                     .unwrap_or_else(|| "1.1.1.1:53".to_string());
                 let watchlist = src_cfg.watchlist.clone().unwrap_or_default();
-                let src_id = buffer.write().register_source(name.clone(), SourceKind::Network);
+                let src_id = buffer
+                    .write()
+                    .register_source(name.clone(), SourceKind::Network);
                 spawn_source(
                     Box::new(DnsAuditSource::new(src_id, name, bind, upstream, watchlist)),
                     tx,
@@ -782,7 +792,9 @@ async fn spawn_config_sources(
             #[cfg(feature = "pcap")]
             "pcap" => {
                 let name = src_cfg.name.clone().unwrap_or_else(|| "pcap".to_string());
-                let src_id = buffer.write().register_source(name.clone(), SourceKind::Network);
+                let src_id = buffer
+                    .write()
+                    .register_source(name.clone(), SourceKind::Network);
                 spawn_source(
                     Box::new(PacketInspectorSource::new(
                         src_id,
@@ -798,7 +810,9 @@ async fn spawn_config_sources(
                     && let Some((program, args)) = cmd.split_first()
                 {
                     let name = src_cfg.name.clone().unwrap_or_else(|| program.clone());
-                    let src_id = buffer.write().register_source(name.clone(), SourceKind::Network);
+                    let src_id = buffer
+                        .write()
+                        .register_source(name.clone(), SourceKind::Network);
                     spawn_source(
                         Box::new(ExecSource::new(
                             src_id,
@@ -849,9 +863,7 @@ async fn spawn_config_sources(
                     poll_interval_sec,
                     custom_query: src_cfg.query.clone(),
                 };
-                let src_id = buffer
-                    .write()
-                    .register_source(name, SourceKind::Database);
+                let src_id = buffer.write().register_source(name, SourceKind::Database);
                 spawn_source(Box::new(DbAuditSource::new(src_id, spec)), tx, cancel);
             }
             #[cfg(feature = "sqlserver")]
@@ -871,7 +883,9 @@ async fn spawn_config_sources(
                         .write()
                         .register_source(name.clone(), SourceKind::Database);
                     spawn_source(
-                        Box::new(SqlServerSource::new(src_id, name, conn_str, query, interval)),
+                        Box::new(SqlServerSource::new(
+                            src_id, name, conn_str, query, interval,
+                        )),
                         tx,
                         cancel,
                     );
@@ -904,9 +918,7 @@ async fn spawn_config_sources(
                         poll_interval_sec: src_cfg.poll_interval_sec.unwrap_or(5),
                         custom_query: src_cfg.query.clone(),
                     };
-                    let src_id = buffer
-                        .write()
-                        .register_source(name, SourceKind::Database);
+                    let src_id = buffer.write().register_source(name, SourceKind::Database);
                     spawn_source(Box::new(DbAuditSource::new(src_id, spec)), tx, cancel);
                 }
             }

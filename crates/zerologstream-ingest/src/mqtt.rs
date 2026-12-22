@@ -179,7 +179,16 @@ fn extract_numeric_reading(payload: &str) -> Option<f64> {
     if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed)
         && let Some(obj) = val.as_object()
     {
-        for key in ["value", "val", "temp", "temperature", "pressure", "rpm", "voltage", "current"] {
+        for key in [
+            "value",
+            "val",
+            "temp",
+            "temperature",
+            "pressure",
+            "rpm",
+            "voltage",
+            "current",
+        ] {
             if let Some(n) = obj.get(key).and_then(serde_json::Value::as_f64)
                 && n.is_finite()
             {
@@ -193,10 +202,7 @@ fn extract_numeric_reading(payload: &str) -> Option<f64> {
 fn classify_plc_message(spec: &MqttConnSpec, topic: &str, payload: &str) -> (&'static str, String) {
     let lower = payload.to_ascii_lowercase();
     if is_plc_fault(&lower) {
-        return (
-            "ERROR",
-            format!("[PLC_SENSOR_FAULT] {topic} | {payload}"),
-        );
+        return ("ERROR", format!("[PLC_SENSOR_FAULT] {topic} | {payload}"));
     }
     if let Some(val) = extract_numeric_reading(payload) {
         if let Some(min) = spec.min_val
@@ -246,11 +252,7 @@ impl LogSource for MqttSource {
         SourceKind::MqttPlc
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let suffix = format!("{}", self.id);
         let opts = build_mqtt_options(&self.spec, &suffix);
         let (client, mut eventloop) = AsyncClient::new(opts, 256);

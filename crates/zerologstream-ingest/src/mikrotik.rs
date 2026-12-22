@@ -93,7 +93,10 @@ pub async fn test_mikrotik_connection(
         .with_context(|| format!("failed to reach MikroTik REST API at {url}"))?;
 
     if !resp.status().is_success() {
-        bail!("MikroTik returned HTTP {} (check username/password or /ip/service www-ssl)", resp.status());
+        bail!(
+            "MikroTik returned HTTP {} (check username/password or /ip/service www-ssl)",
+            resp.status()
+        );
     }
 
     let val: Value = resp
@@ -134,11 +137,7 @@ impl LogSource for MikroTikSource {
         SourceKind::Network
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let client = build_client(self.tls_insecure)?;
         let mut tick = tokio::time::interval(self.poll_interval);
         let mut poll_count = 0_u64;
@@ -266,7 +265,10 @@ pub fn format_mikrotik_resource(val: &Value) -> Option<String> {
 /// Formats RouterOS `/rest/interface` running interface entry.
 #[must_use]
 pub fn format_mikrotik_interface(val: &Value) -> Option<String> {
-    let running = val.get("running").and_then(Value::as_str).unwrap_or("false");
+    let running = val
+        .get("running")
+        .and_then(Value::as_str)
+        .unwrap_or("false");
     if running != "true" {
         return None;
     }
@@ -287,15 +289,15 @@ pub fn format_mikrotik_interface(val: &Value) -> Option<String> {
 #[must_use]
 pub fn format_mikrotik_queue(val: &Value) -> Option<String> {
     let name = val.get("name")?.as_str()?;
-    let target = val.get("target").and_then(Value::as_str).unwrap_or("0.0.0.0/0");
+    let target = val
+        .get("target")
+        .and_then(Value::as_str)
+        .unwrap_or("0.0.0.0/0");
     let rate_str = val.get("rate").and_then(Value::as_str).unwrap_or("0/0");
     let (up_bps, down_bps) = rate_str.split_once('/').unwrap_or(("0", "0"));
     let tx_mbps = up_bps.parse::<f64>().unwrap_or(0.0) / 1_000_000.0;
     let rx_mbps = down_bps.parse::<f64>().unwrap_or(0.0) / 1_000_000.0;
-    let dropped = val
-        .get("dropped")
-        .and_then(Value::as_str)
-        .unwrap_or("0/0");
+    let dropped = val.get("dropped").and_then(Value::as_str).unwrap_or("0/0");
 
     let level = if rx_mbps >= 50.0 || tx_mbps >= 50.0 {
         "WARN"
@@ -316,8 +318,14 @@ pub fn format_mikrotik_lease(val: &Value) -> Option<String> {
         return None;
     }
     let ip = val.get("address")?.as_str()?;
-    let mac = val.get("mac-address").and_then(Value::as_str).unwrap_or("unknown");
-    let host = val.get("host-name").and_then(Value::as_str).unwrap_or("client");
+    let mac = val
+        .get("mac-address")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown");
+    let host = val
+        .get("host-name")
+        .and_then(Value::as_str)
+        .unwrap_or("client");
     Some(format!(
         r#"{{"level":"INFO","user":"{host}","src_ip":"{ip}","dst_ip":"dhcp","msg":"mikrotik lease mac={mac}"}}"#
     ))

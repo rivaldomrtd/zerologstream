@@ -41,11 +41,7 @@ pub trait LogSource: Send + Sync {
     fn id(&self) -> SourceId;
     fn name(&self) -> &str;
     fn kind(&self) -> SourceKind;
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()>;
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()>;
 }
 
 /// Local file tailer with truncation/rotation detection and 16ms batching.
@@ -81,11 +77,7 @@ impl LogSource for FileTailSource {
         SourceKind::File
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let mut offset: u64 = 0;
         let mut file = File::open(&self.path).await?;
         let meta = file.metadata().await?;
@@ -174,11 +166,7 @@ impl LogSource for StdinSource {
         SourceKind::Stdin
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         let stdin = tokio::io::stdin();
         let mut reader = BufReader::with_capacity(64 * 1024, stdin);
         let mut line_buf = Vec::with_capacity(1024);

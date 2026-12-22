@@ -17,6 +17,15 @@ use crossterm::execute;
 use crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
+use db_modal::{DbModalState, handle_db_modal_key, render_db_modal, write_db_secrets_env};
+use infra_modal::{
+    DockerModalState, MikrotikConnSpec, MikrotikModalState, handle_docker_modal_key,
+    handle_mikrotik_modal_key, render_docker_modal, render_mikrotik_modal,
+    write_mikrotik_secrets_env,
+};
+use mqtt_modal::{
+    MqttModalState, handle_mqtt_modal_key, render_mqtt_modal, write_mqtt_secrets_env,
+};
 use parking_lot::RwLock;
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
@@ -36,13 +45,6 @@ use zerologstream_ingest::mqtt::{MqttConnSpec, MqttQos};
 use zerologstream_metrics::{MetricsEngine, MetricsSnapshot};
 use zerologstream_query::{ErrorGroup, QueryFilter, aggregate_error_groups};
 use zerologstream_remediate::{PlaybookEngine, RemediationEvent, smart_diagnose};
-use db_modal::{DbModalState, handle_db_modal_key, render_db_modal, write_db_secrets_env};
-use infra_modal::{
-    DockerModalState, MikrotikConnSpec, MikrotikModalState, handle_docker_modal_key,
-    handle_mikrotik_modal_key, render_docker_modal, render_mikrotik_modal,
-    write_mikrotik_secrets_env,
-};
-use mqtt_modal::{MqttModalState, handle_mqtt_modal_key, render_mqtt_modal, write_mqtt_secrets_env};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ActiveTab {
@@ -297,7 +299,11 @@ fn handle_key(
             return false;
         }
         if state.mikrotik_modal.open {
-            handle_mikrotik_modal_key(&mut state.mikrotik_modal, key, &mut state.settings_toggles[2]);
+            handle_mikrotik_modal_key(
+                &mut state.mikrotik_modal,
+                key,
+                &mut state.settings_toggles[2],
+            );
             return false;
         }
         if state.db_modal.open {
@@ -359,8 +365,7 @@ fn handle_key(
                             );
                         } else {
                             state.status_notice = Some(
-                                "Saved zerologstream.toml (log_backup/ 7-day enabled)!"
-                                    .to_string(),
+                                "Saved zerologstream.toml (log_backup/ 7-day enabled)!".to_string(),
                             );
                         }
                     }
@@ -488,12 +493,10 @@ fn handle_key(
                 state.selected_idx = entries.len() - 1;
             }
         }
-        KeyCode::Char('x') => {
-            match export_incident_report(entries, error_groups, metrics) {
-                Ok(path) => state.status_notice = Some(format!("Exported report: {path}")),
-                Err(e) => state.status_notice = Some(format!("Export failed: {e}")),
-            }
-        }
+        KeyCode::Char('x') => match export_incident_report(entries, error_groups, metrics) {
+            Ok(path) => state.status_notice = Some(format!("Exported report: {path}")),
+            Err(e) => state.status_notice = Some(format!("Export failed: {e}")),
+        },
         KeyCode::Char('1') => set_min_level(state, Some(LogLevel::Trace), sources.len()),
         KeyCode::Char('2') => set_min_level(state, Some(LogLevel::Debug), sources.len()),
         KeyCode::Char('3') => set_min_level(state, Some(LogLevel::Info), sources.len()),
@@ -584,13 +587,12 @@ fn render_ui(
     let footer_text = state.status_notice.as_deref().unwrap_or(
         " [/] Filter  [c] Settings  [Tab] Sidebar  [Space] Select/Follow  [F1-F4] Tabs  [x] Export  [Enter] Inspect  [q] Quit ",
     );
-    let footer = Paragraph::new(footer_text).style(Style::default().fg(
-        if state.status_notice.is_some() {
+    let footer =
+        Paragraph::new(footer_text).style(Style::default().fg(if state.status_notice.is_some() {
             Color::Green
         } else {
             Color::DarkGray
-        },
-    ));
+        }));
     f.render_widget(footer, chunks[3]);
 }
 
@@ -629,9 +631,15 @@ fn render_header(
     let mut spans = vec![
         Span::styled(
             " [ZeroLogStream • VALDOOS] ",
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Cyan)
+                .add_modifier(Modifier::BOLD),
         ),
-        tab_span(" [F1] Stream ", state.active_tab == ActiveTab::Stream, Color::Cyan),
+        tab_span(
+            " [F1] Stream ",
+            state.active_tab == ActiveTab::Stream,
+            Color::Cyan,
+        ),
         Span::raw(" "),
         tab_span(
             &format!(" [F2] Errors({error_group_count}) "),
@@ -665,7 +673,10 @@ fn render_header(
     if metrics.anomaly_active {
         spans.push(Span::styled(
             format!(" [ANOMALY Z={:.1}] ", metrics.anomaly_z_score),
-            Style::default().fg(Color::White).bg(Color::Red).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::White)
+                .bg(Color::Red)
+                .add_modifier(Modifier::BOLD),
         ));
     }
 
@@ -777,12 +788,30 @@ fn render_settings_modal(f: &mut ratatui::Frame<'_>, state: &AppState) {
     f.render_widget(Clear, area);
 
     const LABELS: [(&str, &str); 6] = [
-        ("Local Network & journald", "RX/TX Mbps, live app flows, & NetworkManager/SSH"),
-        ("Docker Containers", "Container filter & live Discover [Space: Open Sub-Menu]"),
-        ("Enterprise MikroTik", "Multi-router REST API v7 + Syslog UDP [Space: Open Sub-Menu]"),
-        ("MQTT Broker & PLC Audit", "Sensors, E-Stop/Fault, Thresholds & Watchdog [Space: Sub-Menu]"),
-        ("Database Audit & Monitor (DBeaver-Style)", "PostgreSQL, MySQL, SQL Server, SQLite [Space: Open Sub-Menu]"),
-        ("7-Day Zstd Backup (log_backup/)", "Compress & encrypt daily logs, auto-prune after 7 days"),
+        (
+            "Local Network & journald",
+            "RX/TX Mbps, live app flows, & NetworkManager/SSH",
+        ),
+        (
+            "Docker Containers",
+            "Container filter & live Discover [Space: Open Sub-Menu]",
+        ),
+        (
+            "Enterprise MikroTik",
+            "Multi-router REST API v7 + Syslog UDP [Space: Open Sub-Menu]",
+        ),
+        (
+            "MQTT Broker & PLC Audit",
+            "Sensors, E-Stop/Fault, Thresholds & Watchdog [Space: Sub-Menu]",
+        ),
+        (
+            "Database Audit & Monitor (DBeaver-Style)",
+            "PostgreSQL, MySQL, SQL Server, SQLite [Space: Open Sub-Menu]",
+        ),
+        (
+            "7-Day Zstd Backup (log_backup/)",
+            "Compress & encrypt daily logs, auto-prune after 7 days",
+        ),
     ];
 
     let items: Vec<ListItem<'_>> = LABELS
@@ -972,7 +1001,10 @@ fn tab_span<'a>(label: &str, active: bool, color: Color) -> Span<'a> {
     if active {
         Span::styled(
             label.to_string(),
-            Style::default().fg(Color::Black).bg(color).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Black)
+                .bg(color)
+                .add_modifier(Modifier::BOLD),
         )
     } else {
         Span::styled(label.to_string(), Style::default().fg(Color::Gray))
@@ -1040,7 +1072,11 @@ fn render_sidebar(
                 .borders(Borders::ALL)
                 .border_style(Style::default().fg(border_color)),
         )
-        .highlight_style(Style::default().bg(Color::DarkGray).add_modifier(Modifier::BOLD));
+        .highlight_style(
+            Style::default()
+                .bg(Color::DarkGray)
+                .add_modifier(Modifier::BOLD),
+        );
 
     f.render_stateful_widget(list, area, &mut sb_state);
 }
@@ -1090,7 +1126,11 @@ fn render_stream(
                 .title(format!(" LIVE STREAM ({total} matched) "))
                 .borders(Borders::ALL),
         )
-        .highlight_style(Style::default().bg(Color::DarkGray).add_modifier(Modifier::BOLD));
+        .highlight_style(
+            Style::default()
+                .bg(Color::DarkGray)
+                .add_modifier(Modifier::BOLD),
+        );
 
     f.render_stateful_widget(list, area, &mut local_state);
 }
@@ -1155,7 +1195,9 @@ fn render_playbooks(
                 Line::from(vec![
                     Span::styled(
                         format!("[{:?}] ", ev.outcome),
-                        Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD),
+                        Style::default()
+                            .fg(Color::Magenta)
+                            .add_modifier(Modifier::BOLD),
                     ),
                     Span::raw(format!(
                         "{} on [{}] -> {}",
@@ -1178,7 +1220,10 @@ fn render_playbooks(
     let list = List::new(items)
         .block(
             Block::default()
-                .title(format!(" PLAYBOOKS & SELF-HEALING AUDIT ({}) [F3] ", events.len()))
+                .title(format!(
+                    " PLAYBOOKS & SELF-HEALING AUDIT ({}) [F3] ",
+                    events.len()
+                ))
                 .borders(Borders::ALL)
                 .border_style(Style::default().fg(Color::Magenta)),
         )
@@ -1216,7 +1261,10 @@ fn format_entry_line<'a>(entry: &LogEntry, sources: &[SourceMeta]) -> Line<'a> {
     if entry.error_kind == ErrorKind::SecurityVuln {
         spans.push(Span::styled(
             "[SEC_VULN] ",
-            Style::default().fg(Color::White).bg(Color::Red).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::White)
+                .bg(Color::Red)
+                .add_modifier(Modifier::BOLD),
         ));
     }
 
@@ -1241,13 +1289,13 @@ fn format_json_compact_columns<'a>(raw: &str) -> Option<Vec<Span<'a>>> {
 
     let mut spans = Vec::with_capacity(8);
 
-    if let Some(ts) = obj.get("ts").or_else(|| obj.get("timestamp")).and_then(|v| v.as_str()) {
+    if let Some(ts) = obj
+        .get("ts")
+        .or_else(|| obj.get("timestamp"))
+        .and_then(|v| v.as_str())
+    {
         // Extract HH:MM:SS if ISO8601
-        let short_ts = ts
-            .split('T')
-            .nth(1)
-            .and_then(|t| t.get(..8))
-            .unwrap_or(ts);
+        let short_ts = ts.split('T').nth(1).and_then(|t| t.get(..8)).unwrap_or(ts);
         spans.push(Span::styled(
             format!("{short_ts} "),
             Style::default().fg(Color::DarkGray),
@@ -1307,7 +1355,11 @@ fn format_json_compact_columns<'a>(raw: &str) -> Option<Vec<Span<'a>>> {
         ));
     }
 
-    if let Some(user) = obj.get("user").or_else(|| obj.get("src")).and_then(|v| v.as_str()) {
+    if let Some(user) = obj
+        .get("user")
+        .or_else(|| obj.get("src"))
+        .and_then(|v| v.as_str())
+    {
         spans.push(Span::styled(
             format!("@{user} "),
             Style::default().fg(Color::Yellow),
@@ -1369,9 +1421,7 @@ fn highlight_json_inline<'a>(raw: &str) -> Vec<Span<'a>> {
                 }
             }
             let token = raw[idx..end].to_string();
-            let is_key = chars
-                .peek()
-                .is_some_and(|&(_, next_ch)| next_ch == ':');
+            let is_key = chars.peek().is_some_and(|&(_, next_ch)| next_ch == ':');
             let style = if is_key {
                 Style::default().fg(Color::Cyan)
             } else {
@@ -1414,14 +1464,12 @@ fn render_inspector(f: &mut ratatui::Frame<'_>, area: Rect, entry: Option<&LogEn
         None => "No log entry selected.".to_string(),
     };
 
-    let inspector = Paragraph::new(content)
-        .wrap(Wrap { trim: false })
-        .block(
-            Block::default()
-                .title(" JSON & DIAGNOSTICS INSPECTOR [Enter] ")
-                .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::Cyan)),
-        );
+    let inspector = Paragraph::new(content).wrap(Wrap { trim: false }).block(
+        Block::default()
+            .title(" JSON & DIAGNOSTICS INSPECTOR [Enter] ")
+            .borders(Borders::ALL)
+            .border_style(Style::default().fg(Color::Cyan)),
+    );
     f.render_widget(inspector, area);
 }
 
@@ -1469,7 +1517,9 @@ fn render_metrics_tab(
     } else {
         Span::styled(
             format!("NORMAL (z={:.2})", metrics.anomaly_z_score),
-            Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Green)
+                .add_modifier(Modifier::BOLD),
         )
     };
     let kpis = vec![
@@ -1511,9 +1561,7 @@ fn render_metrics_tab(
 
     let mut sorted_sources = sources.to_vec();
     sorted_sources.sort_by_key(|a| std::cmp::Reverse(a.total_lines));
-    let max_src = sorted_sources
-        .first()
-        .map_or(1, |s| s.total_lines.max(1));
+    let max_src = sorted_sources.first().map_or(1, |s| s.total_lines.max(1));
     let src_items: Vec<ListItem<'_>> = sorted_sources
         .iter()
         .take(15)
@@ -1563,7 +1611,11 @@ fn render_metrics_tab(
         .map(|(lbl, tot, err)| {
             let bar_len = ((*tot * 14) / max_t).max(1);
             let bar = "▓".repeat(bar_len);
-            let col = if *err > 0 { Color::Yellow } else { Color::Green };
+            let col = if *err > 0 {
+                Color::Yellow
+            } else {
+                Color::Green
+            };
             ListItem::new(Line::from(vec![
                 Span::styled(
                     format!("{lbl:<22} "),
@@ -1632,7 +1684,10 @@ fn hydrate_settings_from_config(state: &mut AppState, cfg: &ZeroLogConfig) {
             "mikrotik" => {
                 state.settings_toggles[2] = true;
                 state.mikrotik_modal.connections.push(MikrotikConnSpec {
-                    name: src.name.clone().unwrap_or_else(|| "mikrotik-hq".to_string()),
+                    name: src
+                        .name
+                        .clone()
+                        .unwrap_or_else(|| "mikrotik-hq".to_string()),
                     base_url: src
                         .base_url
                         .clone()
@@ -1657,13 +1712,16 @@ fn hydrate_settings_from_config(state: &mut AppState, cfg: &ZeroLogConfig) {
                 state.settings_toggles[3] = true;
                 let tls = src.tls.unwrap_or(false);
                 state.mqtt_modal.connections.push(MqttConnSpec {
-                    name: src.name.clone().unwrap_or_else(|| "factory-mqtt".to_string()),
-                    broker: src.broker.clone().unwrap_or_else(|| "127.0.0.1".to_string()),
-                    port: src.port.unwrap_or(if tls { 8883 } else { 1883 }),
-                    topics: src
-                        .topics
+                    name: src
+                        .name
                         .clone()
-                        .unwrap_or_else(|| vec!["#".to_string()]),
+                        .unwrap_or_else(|| "factory-mqtt".to_string()),
+                    broker: src
+                        .broker
+                        .clone()
+                        .unwrap_or_else(|| "127.0.0.1".to_string()),
+                    port: src.port.unwrap_or(if tls { 8883 } else { 1883 }),
+                    topics: src.topics.clone().unwrap_or_else(|| vec!["#".to_string()]),
                     username: src.username.clone().unwrap_or_default(),
                     password: src
                         .password_env
@@ -1679,9 +1737,8 @@ fn hydrate_settings_from_config(state: &mut AppState, cfg: &ZeroLogConfig) {
             }
             "database" | "postgres" | "mysql" | "sqlite" | "sqlserver" => {
                 state.settings_toggles[4] = true;
-                let provider = DbProvider::from_str_lossy(
-                    src.provider.as_deref().unwrap_or(&src.kind),
-                );
+                let provider =
+                    DbProvider::from_str_lossy(src.provider.as_deref().unwrap_or(&src.kind));
                 state.db_modal.connections.push(DbConnSpec {
                     name: src
                         .name

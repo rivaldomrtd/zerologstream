@@ -132,12 +132,7 @@ pub fn fast_parse_line(line: &[u8]) -> FastParsedMeta {
 
 /// Builds a [`LogEntry`] from raw bytes using the fast-path parser.
 #[must_use]
-pub fn build_log_entry(
-    id: u64,
-    ingest_ts_ns: i64,
-    source_id: SourceId,
-    raw: Bytes,
-) -> LogEntry {
+pub fn build_log_entry(id: u64, ingest_ts_ns: i64, source_id: SourceId, raw: Bytes) -> LogEntry {
     let meta = fast_parse_line(&raw);
     LogEntry {
         id,

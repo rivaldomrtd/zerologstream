@@ -355,7 +355,9 @@ pub fn render_mikrotik_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &Mik
             ListItem::new(Line::from(vec![
                 Span::styled(
                     "[MIKROTIK] ",
-                    Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(
                     c.name.clone(),
@@ -447,10 +449,16 @@ impl DockerModalState {
                 Err(e) => Err(anyhow::anyhow!("runtime error: {e}")),
             };
             let msg = match res {
-                Ok(list) if list.is_empty() => "OK (Docker) — 0 running containers matched".to_string(),
+                Ok(list) if list.is_empty() => {
+                    "OK (Docker) — 0 running containers matched".to_string()
+                }
                 Ok(list) => {
                     let names: Vec<String> = list.iter().take(6).map(|c| c.name.clone()).collect();
-                    format!("OK (Docker) — {} container(s): {}", list.len(), names.join(", "))
+                    format!(
+                        "OK (Docker) — {} container(s): {}",
+                        list.len(),
+                        names.join(", ")
+                    )
                 }
                 Err(e) => format!("ERR: {e:#}"),
             };
@@ -496,7 +504,11 @@ pub fn handle_docker_modal_key(
 pub fn render_docker_modal(f: &mut ratatui::Frame<'_>, area: Rect, state: &DockerModalState) {
     f.render_widget(Clear, area);
 
-    let enabled_s = if state.enabled { "[x] Enabled" } else { "[ ] Disabled" };
+    let enabled_s = if state.enabled {
+        "[x] Enabled"
+    } else {
+        "[ ] Disabled"
+    };
     let filter_s = if state.filter.is_empty() {
         "<all running containers>"
     } else {

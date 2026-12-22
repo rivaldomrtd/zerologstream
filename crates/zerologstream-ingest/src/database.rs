@@ -148,10 +148,20 @@ pub fn validate_readonly_query(q: &str) -> Result<()> {
         return Ok(());
     }
     let upper = trimmed.to_ascii_uppercase();
-    if !(upper.starts_with("SELECT ") || upper.starts_with("WITH ") || upper.starts_with("PRAGMA ")) {
+    if !(upper.starts_with("SELECT ") || upper.starts_with("WITH ") || upper.starts_with("PRAGMA "))
+    {
         bail!("custom_query must be read-only (SELECT / WITH / PRAGMA)");
     }
-    for banned in ["INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "TRUNCATE ", "EXEC ", "MERGE "] {
+    for banned in [
+        "INSERT ",
+        "UPDATE ",
+        "DELETE ",
+        "DROP ",
+        "ALTER ",
+        "TRUNCATE ",
+        "EXEC ",
+        "MERGE ",
+    ] {
         if upper.contains(banned) {
             bail!("custom_query cannot contain mutating keyword: {banned}");
         }
@@ -190,13 +200,7 @@ fn json_escape(s: &str) -> String {
     out
 }
 
-fn emit_audit_line(
-    source_name: &str,
-    level: &str,
-    user: &str,
-    src_ip: &str,
-    msg: &str,
-) -> Bytes {
+fn emit_audit_line(source_name: &str, level: &str, user: &str, src_ip: &str, msg: &str) -> Bytes {
     let raw = format!(
         r#"{{"source":"{}","level":"{}","user":"{}","src_ip":"{}","msg":"{}"}}"#,
         json_escape(source_name),
@@ -376,11 +380,7 @@ impl LogSource for DbAuditSource {
         SourceKind::Database
     }
 
-    async fn run(
-        self: Box<Self>,
-        tx: Sender<RawBatch>,
-        cancel: CancellationToken,
-    ) -> Result<()> {
+    async fn run(self: Box<Self>, tx: Sender<RawBatch>, cancel: CancellationToken) -> Result<()> {
         if let Some(ref q) = self.spec.custom_query
             && let Err(e) = validate_readonly_query(q)
         {
@@ -945,8 +945,10 @@ mod tests {
         let dir = std::env::temp_dir().join("zls_sqlite_test.db");
         {
             let conn = rusqlite::Connection::open(&dir).expect("open");
-            conn.execute_batch("CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, msg TEXT);")
-                .expect("create");
+            conn.execute_batch(
+                "CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, msg TEXT);",
+            )
+            .expect("create");
         }
         let spec = DbConnSpec {
             name: "local-sqlite".to_string(),
@@ -966,7 +968,9 @@ mod tests {
         let mut cache = DbConnCache::default();
         let mut dl = None;
         let mut ab = None;
-        let lines = poll_once(&spec, &mut cache, &mut dl, &mut ab, 1).await.expect("poll");
+        let lines = poll_once(&spec, &mut cache, &mut dl, &mut ab, 1)
+            .await
+            .expect("poll");
         assert!(lines.len() >= 2);
         let _ = std::fs::remove_file(&dir);
     }
